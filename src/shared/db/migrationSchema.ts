@@ -165,5 +165,14 @@ export default schemaMigrations({
       toVersion: 10,
       steps: [unsafeExecuteSql("UPDATE requests SET status = 'new' WHERE status = 'in_progress';")],
     },
+    {
+      toVersion: 11,
+      steps: [
+        addColumns({
+          table: TableNames.JOBPOSTS,
+          columns: [{ name: 'quote_id', type: 'string', isOptional: true }],
+        }),
+      ],
+    },
   ],
 });
