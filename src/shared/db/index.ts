@@ -1,6 +1,7 @@
 export { default as database } from './database';
 
 export { default as Comment } from '@/shared/db/model/comment';
+export { default as Customer } from '@/shared/db/model/customer';
 export { default as LineItem } from '@/shared/db/model/lineItem';
 export { default as Invoice } from '@/shared/db/model/invoice';
 export { default as InvoiceLineItem } from '@/shared/db/model/invoiceLineItem';

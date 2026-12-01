@@ -2,8 +2,21 @@ import { appSchema, tableSchema } from '@nozbe/watermelondb';
 import { TableNames } from '../constants/table-names';
 
 export const schema = appSchema({
-  version: 11,
+  version: 12,
   tables: [
+    tableSchema({
+      name: TableNames.CUSTOMERS,
+      columns: [
+        { name: 'name', type: 'string' },
+        { name: 'company_name', type: 'string', isOptional: true },
+        { name: 'phone', type: 'string', isOptional: true },
+        { name: 'email', type: 'string', isOptional: true },
+        { name: 'address', type: 'string', isOptional: true },
+        { name: 'location', type: 'string', isOptional: true },
+        { name: 'latitude', type: 'number', isOptional: true },
+        { name: 'longitude', type: 'number', isOptional: true },
+      ],
+    }),
     tableSchema({
       name: TableNames.JOBPOSTS,
       columns: [

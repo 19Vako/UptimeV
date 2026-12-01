@@ -3,6 +3,7 @@ export const TableNames = {
   JOBREPORTS: 'job_reports',
   COMMENTS: 'comments',
   TEAMS: 'teams',
+  CUSTOMERS: 'customers',
   REQUESTS: 'requests',
   QUOTES: 'quotes',
   LINE_ITEMS: 'line_items',
