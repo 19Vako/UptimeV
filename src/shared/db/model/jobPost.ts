@@ -1,4 +1,3 @@
-import type { TaskType } from '@/entities/jobPost/model/type';
 import { TableNames } from '@/shared/constants/table-names';
 import { Model, Query, Relation } from '@nozbe/watermelondb';
 import { Associations } from '@nozbe/watermelondb/Model';
@@ -7,6 +6,7 @@ import { children, date, field, relation, text } from '@nozbe/watermelondb/decor
 import Comment from './comment';
 import Invoice from './invoice';
 import JobReport from './jobReport';
+import type Quote from './quote';
 import Team from './team';
 
 export default class JobPost extends Model {
@@ -17,6 +17,7 @@ export default class JobPost extends Model {
     [TableNames.JOBREPORTS]: { type: 'has_many', foreignKey: 'job_id' },
     [TableNames.INVOICES]: { type: 'has_many', foreignKey: 'job_id' },
     [TableNames.TEAMS]: { type: 'belongs_to', key: 'assigned_team_id' },
+    [TableNames.QUOTES]: { type: 'belongs_to', key: 'quote_id' },
   };
 
   @children(TableNames.COMMENTS) comments!: Query<Comment>;
@@ -24,6 +25,7 @@ export default class JobPost extends Model {
   @children(TableNames.INVOICES) invoices!: Query<Invoice>;
 
   @relation(TableNames.TEAMS, 'assigned_team_id') team?: Relation<Team>;
+  @relation(TableNames.QUOTES, 'quote_id') quote?: Relation<Quote>;
 
   @text('title') title!: string;
   @text('description') description!: string;
@@ -36,6 +38,7 @@ export default class JobPost extends Model {
   @field('scheduled_end_time') scheduledEndTime?: number;
 
   @text('customer_id') customerId!: string;
+  @text('quote_id') quoteId?: string;
   @text('assigned_team_id') assignedTeamId?: string;
   @text('customer') customer!: string;
   @text('customer_phone') customerPhone?: string;

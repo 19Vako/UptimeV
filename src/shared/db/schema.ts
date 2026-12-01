@@ -2,7 +2,7 @@ import { appSchema, tableSchema } from '@nozbe/watermelondb';
 import { TableNames } from '../constants/table-names';
 
 export const schema = appSchema({
-  version: 10,
+  version: 11,
   tables: [
     tableSchema({
       name: TableNames.JOBPOSTS,
@@ -17,6 +17,7 @@ export const schema = appSchema({
         { name: 'scheduled_start_time', type: 'number', isOptional: true },
         { name: 'scheduled_end_time', type: 'number', isOptional: true },
         { name: 'customer_id', type: 'string' },
+        { name: 'quote_id', type: 'string', isOptional: true },
         { name: 'assigned_team_id', type: 'string', isOptional: true },
         { name: 'customer', type: 'string' },
         { name: 'customer_phone', type: 'string', isOptional: true },
