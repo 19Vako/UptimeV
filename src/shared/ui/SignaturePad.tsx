@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import SignatureCanvas, { type SignatureViewRef } from 'react-native-signature-canvas';
 
 export type SignaturePadHandle = {
@@ -64,40 +64,26 @@ export const SignaturePad = forwardRef<SignaturePadHandle, Props>(function Signa
   };
 
   return (
-    <View style={styles.container}>
-      <SignatureCanvas
-        ref={canvasRef}
-        style={styles.canvas}
-        webviewContainerStyle={styles.webview}
-        imageType="image/png"
-        descriptionText="Sign here"
-        penColor="#17211F"
-        backgroundColor="#FFFFFF"
-        onBegin={() => onSignatureChange(true)}
-        onClear={() => onSignatureChange(false)}
-        onEmpty={handleEmpty}
-        onError={handleError}
-        onOK={handleSignature}
-        webStyle={`
-            .m-signature-pad { box-shadow: none; border: 0; }
-            .m-signature-pad--body { border: 0; }
-            .m-signature-pad--footer { display: none; margin: 0; }
-            html, body { width: 100%; height: 100%; }
-          `}
-      />
-    </View>
+    <SignatureCanvas
+      ref={canvasRef}
+      imageType="image/png"
+      style={styles.canvas}
+      penColor="#17211F"
+      webviewContainerStyle={{ backgroundColor: '#FFFFFF' }}
+      backgroundColor="#FFFFFF"
+      onBegin={() => onSignatureChange(true)}
+      onClear={() => onSignatureChange(false)}
+      onEmpty={handleEmpty}
+      onError={handleError}
+      onOK={handleSignature}
+    />
   );
 });
 
 const styles = StyleSheet.create({
-  container: {
-    height: 250,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#D0D5D2',
-    borderRadius: 12,
+  canvas: {
+    position: 'relative',
     backgroundColor: '#FFFFFF',
+    borderWidth: 0,
   },
-  canvas: { flex: 1 },
-  webview: { flex: 1 },
 });
