@@ -18,6 +18,7 @@ export interface JobPostType {
   scheduledStartTime?: number;
   scheduledEndTime?: number;
   customerId: string;
+  quoteId?: string;
   assignedTeamId?: string;
   customer: string;
   customerPhone?: string;
