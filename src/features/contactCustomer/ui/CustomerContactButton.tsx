@@ -1,19 +1,24 @@
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text } from 'react-native';
 
 type Props = {
   phone?: string;
   label: string;
   action: (phone: string) => Promise<void>;
+  compact?: boolean;
+  iconName?: React.ComponentProps<typeof Ionicons>['name'];
 };
 
-export function CustomerContactButton({ phone, label, action }: Props) {
+export function CustomerContactButton({ phone, label, action, compact = false, iconName }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handlePress = async () => {
     if (!phone?.trim()) {
-      setError('Customer phone is not provided');
+      const message = 'Customer phone is not provided';
+      setError(message);
+      if (compact) Alert.alert('Contact unavailable', message);
       return;
     }
 
@@ -22,7 +27,9 @@ export function CustomerContactButton({ phone, label, action }: Props) {
     try {
       await action(phone);
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : 'Unable to open app');
+      const message = actionError instanceof Error ? actionError.message : 'Unable to open app';
+      setError(message);
+      if (compact) Alert.alert('Unable to contact customer', message);
     } finally {
       setBusy(false);
     }
@@ -32,20 +39,24 @@ export function CustomerContactButton({ phone, label, action }: Props) {
     <>
       <Pressable
         accessibilityRole="button"
-        disabled={!phone?.trim() || busy}
+        accessibilityLabel={label}
+        disabled={(!compact && !phone?.trim()) || busy}
         onPress={() => void handlePress()}
         style={({ pressed }) => [
-          styles.button,
-          (!phone?.trim() || busy) && styles.disabled,
+          compact ? styles.compactButton : styles.button,
+          ((!phone?.trim() && !compact) || busy) && styles.disabled,
           pressed && styles.pressed,
         ]}
       >
         {busy ? <ActivityIndicator size="small" color="#176A51" /> : null}
-        <Text style={styles.label}>{label}</Text>
+        {!busy && compact && iconName ? (
+          <Ionicons name={iconName} size={21} color="#17211F" />
+        ) : null}
+        {!compact ? <Text style={styles.label}>{label}</Text> : null}
       </Pressable>
-      {error ? (
+      {!compact && error ? (
         <Text style={styles.error}>{error}</Text>
-      ) : !phone?.trim() ? (
+      ) : !compact && !phone?.trim() ? (
         <Text style={styles.error}>Add a customer phone to enable this action.</Text>
       ) : null}
     </>
@@ -62,6 +73,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: '#E0F2EC',
+  },
+  compactButton: {
+    width: 38,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
   },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.75 },

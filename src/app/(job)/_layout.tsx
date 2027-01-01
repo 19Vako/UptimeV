@@ -29,6 +29,8 @@ export default function JobLayout() {
       <Stack.Screen name="requests" />
       <Stack.Screen name="quote-create" />
       <Stack.Screen name="signature" />
+      <Stack.Screen name="quote-details" />
+      <Stack.Screen name="newClient" />
     </Stack>
   );
 }

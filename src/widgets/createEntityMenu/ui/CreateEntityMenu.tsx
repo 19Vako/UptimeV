@@ -13,8 +13,10 @@ export function CreateEntityMenu() {
     setExpanded(false);
     switch (action.label) {
       case 'Client':
+        router.push('/(job)/newClient');
+        break;
       case 'Invoice':
-        showComingSoon(action.label);
+        showComingSoon('Invoice');
         break;
       case 'Quote':
         router.push('/(job)/quote-create');

@@ -1,22 +1,26 @@
+import { useAuth } from '@/features/auth';
+import { clearDemoData, seedDemoJobs } from '@/shared/db/seedDemoJobs';
 import { CreateEntityMenu } from '@/widgets/createEntityMenu';
 import { HomeWorkflowWidget } from '@/widgets/homeWorkflow';
-import { seedDemoJobs } from '@/shared/db/seedDemoJobs';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export const Home = () => {
   const [seeding, setSeeding] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const { user, teamStatus } = useAuth();
+  const userId = user?.id;
 
   const addDemoJobs = async () => {
-    if (!__DEV__ || seeding) return;
+    if (!__DEV__ || seeding || clearing || !userId || teamStatus !== 'ready') return;
     setSeeding(true);
     try {
-      const count = await seedDemoJobs();
+      const count = await seedDemoJobs(userId);
       Alert.alert(
-        count > 0 ? 'Demo jobs added' : 'Demo jobs already exist',
+        count > 0 ? 'Demo data added' : 'Demo data already exists',
         count > 0
-          ? `${count} sample jobs were added for today. They use fictional customer details and demo map locations.`
-          : 'The sample jobs are already in your local database.',
+          ? `${count} demo records were prepared for the current user.`
+          : 'The demo records are already in your local database.',
       );
     } catch (error) {
       Alert.alert(
@@ -28,32 +32,71 @@ export const Home = () => {
     }
   };
 
+  const removeDemoData = async () => {
+    if (!__DEV__ || clearing || seeding) return;
+    setClearing(true);
+    try {
+      const count = await clearDemoData(userId);
+      Alert.alert(
+        count > 0 ? 'Demo data removed' : 'Nothing to remove',
+        count > 0
+          ? `${count} demo records were removed for this local session.`
+          : 'No demo records were found.',
+      );
+    } catch (error) {
+      Alert.alert(
+        'Could not remove demo data',
+        error instanceof Error ? error.message : 'An unexpected database error occurred.',
+      );
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
+      <HomeWorkflowWidget />
+      <CreateEntityMenu />
       {__DEV__ ? (
         <View style={styles.demoPanel}>
           <View style={styles.demoText}>
-            <Text style={styles.demoTitle}>Preview sample data</Text>
+            <Text style={styles.demoTitle}>Demo database</Text>
             <Text style={styles.demoDescription}>
-              Adds example tasks for Schedule, My Works and the map.
+              Add fictional customers, jobs, requests, quotes, reports, and invoices.
             </Text>
           </View>
           <Pressable
-            accessibilityRole="button"
-            disabled={seeding}
+            disabled={seeding || clearing || !userId || teamStatus !== 'ready'}
             onPress={() => void addDemoJobs()}
-            style={({ pressed }) => [styles.demoButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.demoButton,
+              (pressed || seeding || clearing || !userId || teamStatus !== 'ready') &&
+                styles.pressed,
+            ]}
           >
-            {seeding ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Text style={styles.demoButtonText}>Add demo jobs</Text>
-            )}
+            <Text style={styles.demoButtonText}>
+              {seeding
+                ? 'Adding...'
+                : teamStatus !== 'ready'
+                  ? 'Waiting for team'
+                  : 'Add demo data'}
+            </Text>
+          </Pressable>
+          <Pressable
+            disabled={clearing || seeding}
+            onPress={() => void removeDemoData()}
+            style={({ pressed }) => [
+              styles.demoButton,
+              styles.dangerButton,
+              (pressed || clearing || seeding) && styles.pressed,
+            ]}
+          >
+            <Text style={styles.demoButtonText}>
+              {clearing ? 'Removing...' : 'Remove demo data'}
+            </Text>
           </Pressable>
         </View>
       ) : null}
-      <HomeWorkflowWidget />
-      <CreateEntityMenu />
     </View>
   );
 };
@@ -78,6 +121,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     backgroundColor: '#16805D',
+  },
+  dangerButton: {
+    backgroundColor: '#B42318',
   },
   demoButtonText: { color: '#FFFFFF', fontWeight: '800' },
   pressed: { opacity: 0.8 },

@@ -1,8 +1,8 @@
 import { PostStatus } from '@/entities/jobPost';
-import { FALLBACK_TEAM_ID } from '@/shared/constants/mock';
-import { TableNames } from '@/shared/constants/table-names';
-import { database, JobPost, JobReport } from '@/shared/db';
-import { router } from 'expo-router';
+import { useAuth } from '@/features/auth';
+import { getJobs } from '@/features/getJobs';
+import { JobPost } from '@/shared/db';
+import { JobPostListItem } from '@/widgets/jobPostList/ui/JobPostListItem';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -13,80 +13,63 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { JobPostListItem } from '@/widgets/jobPostList/ui/JobPostListItem';
 
 type WorkTab = 'inProgress' | 'completed' | 'all';
 
 export const MyWorksPage = () => {
+  const { team, teamStatus, teamError } = useAuth();
   const [activeTab, setActiveTab] = useState<WorkTab>('inProgress');
   const [posts, setPosts] = useState<JobPost[]>([]);
-  const [reports, setReports] = useState<JobReport[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    let jobsLoaded = false;
-    let reportsLoaded = false;
-    const updateLoading = () => {
-      if (jobsLoaded && reportsLoaded) setLoading(false);
-    };
+    const teamId = team?.id.trim();
 
-    const jobsSubscription = database
-      .get<JobPost>(TableNames.JOBPOSTS)
-      .query()
-      .observe()
-      .subscribe({
-        next: (records) => {
-          if (!active) return;
-          setPosts(records);
-          jobsLoaded = true;
-          updateLoading();
-        },
-        error: (observationError: unknown) => {
+    if (teamStatus === 'checking') {
+      setLoading(true);
+      setError(null);
+      setPosts([]);
+    } else if (teamStatus === 'error') {
+      setLoading(false);
+      setPosts([]);
+      setError(teamError ?? 'Unable to load team.');
+    } else if (!teamId) {
+      setLoading(false);
+      setPosts([]);
+      setError(
+        teamStatus === 'required'
+          ? 'No team is associated with this account.'
+          : 'Unable to identify the current team.',
+      );
+    } else {
+      setLoading(true);
+      setError(null);
+      setPosts([]);
+      getJobs(teamId)
+        .then((jobs) => {
+          if (active) setPosts(jobs);
+        })
+        .catch((loadError: unknown) => {
           if (active) {
-            setError(
-              observationError instanceof Error ? observationError.message : 'Unable to load jobs',
-            );
-            setLoading(false);
+            setError(loadError instanceof Error ? loadError.message : 'Unable to load jobs.');
           }
-        },
-      });
-
-    const reportsSubscription = database
-      .get<JobReport>(TableNames.JOBREPORTS)
-      .query()
-      .observe()
-      .subscribe({
-        next: (records) => {
-          if (!active) return;
-          setReports(records);
-          reportsLoaded = true;
-          updateLoading();
-        },
-        error: (observationError: unknown) => {
-          if (active) {
-            setError(
-              observationError instanceof Error
-                ? observationError.message
-                : 'Unable to load reports',
-            );
-            setLoading(false);
-          }
-        },
-      });
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }
 
     return () => {
       active = false;
-      jobsSubscription.unsubscribe();
-      reportsSubscription.unsubscribe();
     };
-  }, []);
+  }, [team?.id, teamError, teamStatus]);
 
   const teamPosts = useMemo(
-    () => posts.filter((post) => post.assignedTeamId === FALLBACK_TEAM_ID),
-    [posts],
+    () => posts.filter((post) => post.assignedTeamId === team?.id),
+    [posts, team?.id],
   );
   const filteredPosts = useMemo(() => {
     if (activeTab === 'inProgress') {
@@ -114,7 +97,7 @@ export const MyWorksPage = () => {
     { key: 'all', label: 'All jobs' },
   ];
 
-  if (loading) return <ActivityIndicator style={styles.state} />;
+  if (loading || teamStatus === 'checking') return <ActivityIndicator style={styles.state} />;
   if (error) return <Text style={styles.stateMessage}>{error}</Text>;
 
   return (
@@ -146,28 +129,11 @@ export const MyWorksPage = () => {
       ) : null}
 
       <ScrollView contentContainerStyle={styles.list}>
-        {filteredPosts.map((post) => {
-          const jobReports = reports.filter(
-            (report) => report.jobId === post.id && report.teamId === FALLBACK_TEAM_ID,
-          );
-          return (
-            <View key={post.id}>
-              <JobPostListItem jobPost={post} />
-              {activeTab === 'completed' && jobReports.length > 0 ? (
-                <View style={styles.reportBox}>
-                  <Text style={styles.reportHeading}>
-                    {jobReports.length} {jobReports.length === 1 ? 'report' : 'reports'}
-                  </Text>
-                  {jobReports.map((report) => (
-                    <Text key={report.id} style={styles.reportDescription}>
-                      {report.description}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
+        {filteredPosts.map((post) => (
+          <View key={post.id}>
+            <JobPostListItem jobPost={post} />
+          </View>
+        ))}
         {filteredPosts.length === 0 ? (
           <Text style={styles.stateMessage}>
             {activeTab === 'all' && search.trim()
@@ -179,13 +145,6 @@ export const MyWorksPage = () => {
                   : 'No jobs in progress.'}
           </Text>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/(job)/createJobPost')}
-          style={styles.createButton}
-        >
-          <Text style={styles.createButtonText}>Create job</Text>
-        </Pressable>
       </ScrollView>
     </View>
   );
@@ -224,16 +183,6 @@ const styles = StyleSheet.create({
     color: '#17211F',
   },
   list: { paddingHorizontal: 12, paddingBottom: 24, flexGrow: 1 },
-  reportBox: {
-    marginTop: -4,
-    marginBottom: 10,
-    marginHorizontal: 6,
-    padding: 12,
-    backgroundColor: '#E9F0ED',
-    borderRadius: 10,
-  },
-  reportHeading: { color: '#176A51', fontWeight: '700', marginBottom: 4 },
-  reportDescription: { color: '#34413D', fontSize: 13, marginTop: 3 },
   createButton: {
     alignItems: 'center',
     justifyContent: 'center',

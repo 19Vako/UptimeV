@@ -10,6 +10,7 @@ export const createJobPost = async ({
   location,
   customer,
   taskType,
+  quoteId,
   customerPhone,
   scheduledStartTime,
   scheduledEndTime,
@@ -26,6 +27,7 @@ export const createJobPost = async ({
       post.taskType = taskType;
       post.timeSpent = 0;
       post.customerId = customerId;
+      post.quoteId = quoteId;
       post.customer = customer;
       post.location = location;
       post.customerPhone = customerPhone?.trim() || undefined;

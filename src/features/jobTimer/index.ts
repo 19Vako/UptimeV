@@ -1,2 +1,2 @@
 export { JobTimerButton } from './ui/JobTimerButton';
-export { useJobTimer } from './model/useJobTimer';
+export { useJobTimer, type JobTimerState } from './model/useJobTimer';

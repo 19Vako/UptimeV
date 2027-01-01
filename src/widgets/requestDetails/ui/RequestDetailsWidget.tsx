@@ -4,6 +4,7 @@ import { observeRequest } from '@/features/getRequests';
 import { TableNames } from '@/shared/constants/table-names';
 import { database, JobPost, Request } from '@/shared/db';
 import { ActionButton } from '@/shared/ui';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -23,6 +24,18 @@ function formatDate(value?: Date) {
     value?.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) ??
     'Not set'
   );
+}
+
+function formatCreatedDate(value: Date) {
+  const today = new Date();
+  if (
+    value.getFullYear() === today.getFullYear() &&
+    value.getMonth() === today.getMonth() &&
+    value.getDate() === today.getDate()
+  ) {
+    return 'Today';
+  }
+  return value.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 export function RequestDetailsWidget({ id }: Props) {
@@ -87,8 +100,13 @@ export function RequestDetailsWidget({ id }: Props) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
+        <View style={styles.headerMeta}>
+          <Ionicons name="file-tray-full-outline" size={22} color="#526BCB" />
+          <View style={styles.headerMetaMarker} />
+          <Text style={styles.statusLabel}>{formatCreatedDate(request.createdAt)}</Text>
+        </View>
         <Text style={styles.title}>Request for {clientJob?.customer || 'Client'}</Text>
-        {clientJob ? <Text style={styles.clientName}>{clientJob.customer}</Text> : null}
+        <Text style={styles.clientName}>{request.title}</Text>
         {clientJob?.location ? <Text style={styles.address}>{clientJob.location}</Text> : null}
         <View style={styles.schedule}>
           <Text style={styles.scheduleTitle}>Preferred assessment date</Text>
@@ -105,16 +123,22 @@ export function RequestDetailsWidget({ id }: Props) {
 
       <View style={styles.actionRow}>
         <View style={styles.actionButton}>
+          <CompleteAssessmentButton
+            requestId={id}
+            disabled={!canManage}
+            buttonStyle={styles.mockupActionButton}
+          />
+        </View>
+        <View style={styles.actionButton}>
           <ActionButton
             title="Convert to Quote"
             disabled={!canManage}
+            icon="document-text-outline"
+            buttonStyle={styles.mockupActionButton}
             onPress={() =>
               router.push({ pathname: '/(job)/quote-create', params: { requestId: id } })
             }
           />
-        </View>
-        <View style={styles.actionButton}>
-          <CompleteAssessmentButton requestId={id} disabled={!canManage} />
         </View>
       </View>
 
@@ -175,8 +199,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     gap: 8,
   },
-  headerIcon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
-  headerIconText: { color: '#16805D', fontSize: 23 },
+  headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerMetaMarker: { width: 12, height: 12, borderRadius: 2, backgroundColor: '#55BFEF' },
   statusLabel: { color: '#77818A', fontSize: 13 },
   title: { color: '#17211F', fontSize: 22, fontWeight: '800' },
   clientName: { color: '#737E87', fontSize: 17, fontWeight: '600' },
@@ -187,12 +211,20 @@ const styles = StyleSheet.create({
   scheduleSecondary: { color: '#77818A', fontSize: 14 },
   actionRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 4,
     paddingHorizontal: 14,
     paddingBottom: 14,
     backgroundColor: '#FFFFFF',
   },
-  actionButton: { flex: 1 },
+  actionButton: { flex: 1, minWidth: 0, minHeight: 56 },
+  mockupActionButton: {
+    minHeight: 58,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tabs: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',

@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/features/auth';
 import { ActionButton } from '@/shared/ui';
 import { ProfileWidget } from '@/widgets/profile';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.title}>Employee Profile</Text>
         {user ? <ProfileWidget user={user} team={team} /> : null}
@@ -39,7 +39,7 @@ export default function ProfilePage() {
         {signingOut ? <ActivityIndicator color="#16805D" /> : null}
         <ActionButton title="Sign Out" secondary onPress={handleSignOut} />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
