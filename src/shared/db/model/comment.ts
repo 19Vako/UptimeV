@@ -14,6 +14,7 @@ export default class Comment extends Model {
 
   @relation(TableNames.JOBPOSTS, 'job_post_id') jobPost!: Relation<JobPost>;
 
+  @text('job_post_id') jobPostId!: string;
   @text('comment') comment!: string;
   @date('created_at') createdAt!: Date;
 }

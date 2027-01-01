@@ -1,31 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ExpandableDetailItemProps } from '../type';
-const COLLAPSED_LINES = 2;
 
-export function ExpandableDetailItem({ label, value }: ExpandableDetailItemProps) {
+export function ExpandableDetailItem({
+  label,
+  value,
+  collapsedLines = 2,
+  showLabel = true,
+}: ExpandableDetailItemProps) {
   const [isLong, setIsLong] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
     setIsLong(false);
     setIsModalVisible(false);
-  }, [value]);
+  }, [collapsedLines, value]);
 
   return (
     <View style={styles.item}>
-      <Text style={styles.label}>{label}</Text>
+      {showLabel ? <Text style={styles.label}>{label}</Text> : null}
       <Text
         style={styles.measurement}
         onTextLayout={({ nativeEvent }) => {
-          if (nativeEvent.lines.length > COLLAPSED_LINES) {
+          if (nativeEvent.lines.length > collapsedLines) {
             setIsLong(true);
           }
         }}
       >
         {value}
       </Text>
-      <Text style={styles.value} numberOfLines={isLong ? COLLAPSED_LINES : undefined}>
+      <Text style={styles.value} numberOfLines={isLong ? collapsedLines : undefined}>
         {value}
       </Text>
       {isLong && (
@@ -71,34 +75,34 @@ export function ExpandableDetailItem({ label, value }: ExpandableDetailItemProps
 const styles = StyleSheet.create({
   item: {
     width: '100%',
-    minHeight: 86,
-    padding: 16,
-    borderRadius: 14,
-    backgroundColor: '#E9F0ED',
+    minHeight: 54,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E4E7E9',
+    backgroundColor: '#FFFFFF',
     gap: 6,
   },
   label: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: '800',
-    color: '#71807C',
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '700',
+    color: '#17211F',
   },
   value: {
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: '700',
-    color: '#26332F',
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '400',
+    color: '#667085',
   },
   measurement: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: 18,
+    right: 18,
     opacity: 0,
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: '700',
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '400',
   },
   moreButton: {
     alignSelf: 'flex-start',
@@ -109,7 +113,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   moreButtonText: {
-    color: '#176A51',
+    color: '#718F12',
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '800',
@@ -150,16 +154,16 @@ const styles = StyleSheet.create({
     height: 32,
     marginLeft: 12,
     borderRadius: 16,
-    backgroundColor: '#E9F0ED',
+    backgroundColor: '#F3F4F5',
   },
   closeButtonText: {
-    color: '#26332F',
+    color: '#34433D',
     fontSize: 22,
     lineHeight: 24,
     fontWeight: '400',
   },
   modalValue: {
-    color: '#26332F',
+    color: '#34433D',
     fontSize: 17,
     lineHeight: 25,
     fontWeight: '600',

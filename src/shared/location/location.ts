@@ -14,9 +14,14 @@ const requestLocationPermission = async () => {
 };
 
 export const getCurrentLocation = async (): Promise<Location.LocationObject> => {
+  const servicesEnabled = await Location.hasServicesEnabledAsync();
+  if (!servicesEnabled) {
+    throw new Error('Location services are disabled. Enable location services to add demo data.');
+  }
+
   const granted = await requestLocationPermission();
   if (!granted) {
-    throw new Error('Location permission was denied');
+    throw new Error('Location permission was denied. Allow foreground location to add demo data.');
   }
   return Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
 };

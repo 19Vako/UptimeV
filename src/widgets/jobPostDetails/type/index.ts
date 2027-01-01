@@ -8,4 +8,6 @@ export interface JobPostDetailsProps {
 export type ExpandableDetailItemProps = {
   label: string;
   value: string;
+  collapsedLines?: number;
+  showLabel?: boolean;
 };

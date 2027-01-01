@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { CreatePostFormFields, CreatePostFormValues } from '../types';
 
 interface FormInputProps {
-  title: string;
+  title?: string;
   name: CreatePostFormFields;
   control: Control<CreatePostFormValues>;
   multiline?: boolean;

@@ -8,6 +8,7 @@ export interface CreatePostArgs {
   location: string;
   customer: string;
   taskType: TaskType;
+  quoteId?: string;
   customerPhone?: string;
   scheduledStartTime?: number;
   scheduledEndTime?: number;

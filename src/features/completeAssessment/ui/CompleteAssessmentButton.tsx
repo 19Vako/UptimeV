@@ -1,12 +1,16 @@
 import { ActionButton } from '@/shared/ui';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, type StyleProp, type ViewStyle } from 'react-native';
 import { completeAssessment } from '../model/completeAssessment';
 
-type Props = { requestId: string; disabled?: boolean };
+type Props = {
+  requestId: string;
+  disabled?: boolean;
+  buttonStyle?: StyleProp<ViewStyle>;
+};
 
-export function CompleteAssessmentButton({ requestId, disabled = false }: Props) {
+export function CompleteAssessmentButton({ requestId, disabled = false, buttonStyle }: Props) {
   const [completing, setCompleting] = useState(false);
 
   const handleComplete = async () => {
@@ -29,6 +33,7 @@ export function CompleteAssessmentButton({ requestId, disabled = false }: Props)
       title={completing ? 'Completing…' : 'Complete Assessment'}
       disabled={disabled || completing}
       onPress={() => void handleComplete()}
+      buttonStyle={buttonStyle}
     />
   );
 }

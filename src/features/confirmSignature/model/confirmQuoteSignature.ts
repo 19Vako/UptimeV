@@ -1,3 +1,4 @@
+import { QUOTE_STATUSES } from '@/entities/quote';
 import { TableNames } from '@/shared/constants/table-names';
 import { database, Quote } from '@/shared/db';
 import { deleteSignatureFile, saveSignatureFile } from '@/shared/fileStore/signatureFile';
@@ -12,6 +13,7 @@ export async function confirmQuoteSignature(quoteId: string, signatureDataUrl: s
     await database.write(() =>
       quote.update((record) => {
         record.signatureUrl = signatureUri;
+        record.status = QUOTE_STATUSES.APPROVED;
         record.updatedAt = new Date();
       }),
     );

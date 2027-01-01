@@ -140,3 +140,5 @@ export const useJobTimer = (jobId: string) => {
     reset,
   };
 };
+
+export type JobTimerState = ReturnType<typeof useJobTimer>;

@@ -48,7 +48,7 @@ export function quoteGroups(records: Quote[]): WorkflowStatusGroup[] {
         id: record.id,
         title: record.title,
         detail: `$${(record.total / 100).toFixed(2)}`,
-        onPress: () => router.push({ pathname: '/(job)/quote-edit', params: { id: record.id } }),
+        onPress: () => router.push({ pathname: '/(job)/quote-details', params: { id: record.id } }),
       })),
   }));
 }

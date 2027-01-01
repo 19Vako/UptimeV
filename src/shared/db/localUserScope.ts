@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { TableNames } from '../constants/table-names';
 import database from './database';
 import Comment from './model/comment';
+import Customer from './model/customer';
 import LineItem from './model/lineItem';
 import Invoice from './model/invoice';
 import InvoiceLineItem from './model/invoiceLineItem';
@@ -23,6 +24,7 @@ async function clearLocalDatabase() {
     database.get<JobReport>(TableNames.JOBREPORTS).query().fetch(),
     database.get<Request>(TableNames.REQUESTS).query().fetch(),
     database.get<Quote>(TableNames.QUOTES).query().fetch(),
+    database.get<Customer>(TableNames.CUSTOMERS).query().fetch(),
     database.get<Team>(TableNames.TEAMS).query().fetch(),
   ]);
   const deletions = records.flatMap((tableRecords) =>

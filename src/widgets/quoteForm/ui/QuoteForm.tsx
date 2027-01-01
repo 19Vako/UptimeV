@@ -213,8 +213,8 @@ export function QuoteForm({ initialValues, initialRequestId, submitLabel, delete
             name="title"
             render={({ field: { value, onChange, onBlur } }) => (
               <FormField
-                label="Job title"
-                placeholder="Job title"
+                label="Title"
+                placeholder="Title"
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
